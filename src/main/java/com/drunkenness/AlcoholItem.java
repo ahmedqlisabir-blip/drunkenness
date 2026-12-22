@@ -24,7 +24,7 @@ public class AlcoholItem extends Item {
 
     public AlcoholItem(float strength, int nutrition, boolean grantsCourage, String note) {
         super(new Properties().stacksTo(16).food(new FoodProperties.Builder()
-                .nutrition(nutrition).saturationMod(0.2F).alwaysEdible().build()));
+                .nutrition(nutrition).saturationMod(0.2F).alwaysEat().build()));
         this.strength = strength;
         this.grantsCourage = grantsCourage;
         this.note = note;
