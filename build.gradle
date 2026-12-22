@@ -1,0 +1,92 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+group = 'com.drunkenness'
+version = '1.0.0'
+base { archivesName = 'drunkenness' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    copyIdeResources = true
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Автогенерация 6 пиксель-арт текстур 16x16 по твоим референсам
+tasks.register('generateTextures') {
+    def outDir = file('src/main/resources/assets/drunkenness/textures/item')
+    outputs.dir(outDir)
+    doLast {
+        System.setProperty('java.awt.headless', 'true')
+        outDir.mkdirs()
+        def writeSprite = { String name, List<String> rows, Map<String, String> pal ->
+            def img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB)
+            for (int y = 0; y < 16; y++) {
+                String r = rows[y]
+                for (int x = 0; x < 16; x++) {
+                    String ch = r.substring(x, x + 1)
+                    if (ch != '.') img.setRGB(x, y, (int) Long.parseLong('FF' + pal[ch], 16))
+                }
+            }
+            ImageIO.write(img, 'PNG', new File(outDir, name + '.png'))
+        }
+
+        writeSprite('whiskey', [
+            '................','......DDDD......','......DNND......','......DDDD......',
+            '......ODDO......','.....OAAALO.....','...OOAAAALOOO...','...OLAAALAAAO...',
+            '...OAGBBBBGAO...','...OAGBBBBGAO...','...OABGGBGBAO...','...OABBBBBBAO...',
+            '...OAGGGGGGAO...','...OLAAAAAAAO...','...OSSSSSSSSO...','....OOOOOOOO....'
+        ], [D:'1F2735',N:'344156',O:'4A270B',A:'C46E24',L:'E39642',S:'8F4812',B:'1C2A3B',G:'D8AF50'])
+
+        writeSprite('beer', [
+            '................','......CCCC......','......GGGG......','......AAAA......',
+            '......OGGO......','.....OGLLGO.....','....OGLGGGGO....','....OGLGGGGO....',
+            '....OGAAAAGO....','....OABBBBAO....','....OABBBBAO....','....OGAAAAGO....',
+            '....OGGGGGGO....','....OGLGGGGO....','....OSSSSSSO....','.....OOOOOO.....'
+        ], [C:'7A2E21',O:'174023',G:'3B8E4A',L:'63B86A',S:'276435',A:'D4912A',B:'8A4C24'])
+
+        writeSprite('absinthe', [
+            '......CCCC......','......GLLG......','......OGGO......','.....OGLLGO.....',
+            '....OGLGGGGO....','....OLGWWGGO....','....OLWRRWGO....','....OGWRRWGO....',
+            '....OGGWWGGO....','.....OGLGGS.....','.....OGGGGS.....','....OGWWWWGO....',
+            '....OGWSSWGO....','....OLGGGGGO....','....OSSSSSSO....','.....OOOOOO.....'
+        ], [C:'4F8C35',O:'2D591B',G:'8AC942',L:'B7E86E',S:'629E28',W:'ECE8DC',R:'A83B2E'])
+
+        writeSprite('aperitivo', [
+            '......CCCC......','......CNNC......','......OAAO......','......LAAL......',
+            '.....OLAAAO.....','....OLAAAASO....','....OLAANNNO....','....ONNNNAAO....',
+            '....OAAWWAAS....','.....OAWWWO.....','.....OAWWWO.....','....OLAAAAAS....',
+            '....OLAAAAAS....','....OAAAAAAS....','....OSSSSSSO....','.....OOOOOO.....'
+        ], [C:'1E2538',O:'6B271A',A:'EC6643',L:'FF9370',S:'C24228',N:'1F2F4C',W:'F2EBD9'])
+
+        writeSprite('herbal_liqueur', [
+            '................','......CCCC......','......CCCC......','.....OGLLGO.....',
+            '...OOLGGGGGOO...','...OLGWWWWGGO...','...OLWMKKMWGO...','...OGWMKKMWGO...',
+            '...OGWMMMMWGO...','...OGWWWWWWGO...','...OGWMMMMWGO...','...OGWWWWWWGO...',
+            '...OLGGGGGGSO...','...OSSSSSSSSO...','...OSSSSSSSSO...','....OOOOOOOO....'
+        ], [C:'1A242D',O:'0E2918',G:'1E5C31',L:'3C8C52',S:'134020',W:'EBF0DF',M:'87BD5E',K:'1D3B26'])
+
+        writeSprite('wine', [
+            '......CCCC......','......OOOO......','......GLLG......','......GLLG......',
+            '......GLLG......','.....OGLGGS.....','....OGLGGGGS....','....OGLGGGGS....',
+            '....OBYYYYBO....','....OBBYYBBO....','....OBBYYBBO....','....OBBBBBBO....',
+            '....OGLGGGGS....','....OGLGGGGS....','....OSSSSSSO....','.....OOOOOO.....'
+        ], [C:'8E613E',O:'223012',G:'4B6425',L:'6F8E3E',S:'324518',B:'6D2234',Y:'D8A844'])
+    }
+}
+tasks.named('processResources') { dependsOn 'generateTextures' }
+
+jar {
+    manifest { attributes(['Implementation-Title': 'Drunkenness Mod', 'Implementation-Version': project.version]) }
+    finalizedBy 'reobfJar'
+}
